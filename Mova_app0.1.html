@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mova</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#3535F0;--blue2:#2020C8;--blue-l:#EAEAFF;
+  --blk:#0A0A12;--dark:#0D0D1C;
+  --g1:#F5F5FA;--g2:#EBEBF2;--g3:#C8C8D4;--g4:#8A8A9C;--g5:#44445A;
+  --wh:#FFFFFF;--grn:#2ECC71;--yel:#FFD000;--pur:#7B5CF0;--red:#FF3B40;
+  --font:'Plus Jakarta Sans',system-ui,sans-serif;
+  --r:14px;--rs:10px;--rl:22px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:#14142A;display:flex;align-items:center;justify-content:center;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 30% 20%,#2A2A6E,transparent),radial-gradient(ellipse 60% 80% at 80% 80%,#1A1A4E,transparent);pointer-events:none}
+
+/* ── PHONE ── */
+.ph{width:390px;height:844px;background:var(--wh);border-radius:52px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 50px 120px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+
+/* ── SCREEN ── */
+.sc{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--wh);overflow:hidden;opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .28s ease,transform .28s ease}
+.sc.act{opacity:1;pointer-events:all;transform:none}
+.sc.out{opacity:0;transform:translateX(-24px)}
+
+/* ── STATUS BAR ── */
+.sb{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 4px;flex-shrink:0}
+.sb .t{font-size:15px;font-weight:800;letter-spacing:-.4px;color:var(--blk)}
+.sb .ic{display:flex;align-items:center;gap:5px}
+.sb svg{width:16px;height:16px;fill:currentColor;color:var(--blk)}
+.sb-dark .t,.sb-dark .ic{color:rgba(255,255,255,.9)}
+.sb-dark svg{color:rgba(255,255,255,.9)}
+
+/* ── NAV BAR ── */
+.nb{display:flex;align-items:center;padding:6px 18px 8px;gap:10px;flex-shrink:0}
+.nb-title{flex:1;font-size:17px;font-weight:800;text-align:center;color:var(--blk);letter-spacing:-.3px}
+.nb-dark .nb-title{color:var(--wh)}
+.ibtn{width:40px;height:40px;border-radius:50%;background:var(--g1);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--blk);font-size:17px;transition:background .15s;flex-shrink:0}
+.ibtn:hover{background:var(--g2)}
+.ibtn.dark{background:rgba(255,255,255,.1);color:var(--wh)}
+.ibtn.dark:hover{background:rgba(255,255,255,.18)}
+.ibtn.inv{visibility:hidden}
+
+/* ── BUTTONS ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 24px;border-radius:var(--r);font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer;border:none;transition:all .15s;width:100%}
+.btn-p{background:var(--blue);color:#fff;box-shadow:0 6px 24px rgba(53,53,240,.28)}
+.btn-p:hover{background:var(--blue2);transform:translateY(-1px)}
+.btn-p:active{transform:none}
+.btn-g{background:var(--g1);color:var(--blk)}
+.btn-g:hover{background:var(--g2)}
+.btn-out{background:transparent;border:2px solid var(--blue);color:var(--blue)}
+.btn-danger{background:#FFF0F1;border:1.5px solid var(--red);color:var(--red)}
+
+/* ── INPUTS ── */
+.ig{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.il{font-size:12px;font-weight:700;color:var(--g5);letter-spacing:.3px;text-transform:uppercase}
+.if{display:flex;align-items:center;gap:10px;background:var(--g1);border:2px solid transparent;border-radius:var(--rs);padding:13px 15px;transition:border-color .2s,background .2s}
+.if:focus-within{border-color:var(--blue);background:var(--wh)}
+.if .ico{font-size:17px;flex-shrink:0}
+.if input{flex:1;border:none;background:transparent;font-family:var(--font);font-size:14px;color:var(--blk);outline:none}
+.if input::placeholder{color:var(--g3)}
+
+/* ── SCROLL ── */
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ── DIVIDER ── */
+.div{height:1px;background:var(--g2);margin:14px 0}
+
+/* ── STEPS PROGRESS ── */
+.steps{display:flex;gap:5px;margin:4px 0}
+.step{flex:1;height:4px;border-radius:99px;background:var(--g2);transition:background .3s}
+.step.on{background:var(--blue)}
+
+/* ════════════════════ SPLASH ════════════════════ */
+#splash{background:linear-gradient(145deg,var(--blue) 0%,#1515A0 100%);align-items:center;justify-content:center}
+.splash-ring{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.08)}
+.splash-logo{font-size:64px;font-weight:900;color:#fff;letter-spacing:-3px;position:relative;z-index:1}
+.splash-tag{font-size:15px;color:rgba(255,255,255,.6);font-weight:500;position:relative;z-index:1}
+
+/* ════════════════════ AUTH ════════════════════ */
+.auth-logo{font-size:32px;font-weight:900;color:var(--blue);letter-spacing:-1.5px;margin-bottom:22px}
+.auth-h{font-size:26px;font-weight:900;color:var(--blk);letter-spacing:-.5px;margin-bottom:5px}
+.auth-sub{font-size:13px;color:var(--g4);font-weight:500}
+.auth-or{display:flex;align-items:center;gap:10px;margin:18px 0}
+.auth-or::before,.auth-or::after{content:'';flex:1;height:1px;background:var(--g2)}
+.auth-or span{font-size:11px;font-weight:700;color:var(--g4);white-space:nowrap}
+.auth-switch{text-align:center;font-size:13px;color:var(--g4);margin-top:14px}
+.auth-switch a{color:var(--blue);font-weight:700;cursor:pointer}
+
+/* Avatar upload */
+.av-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:24px}
+.av{width:96px;height:96px;border-radius:50%;background:var(--blue-l);border:3px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:38px;cursor:pointer;overflow:hidden;position:relative;transition:transform .2s}
+.av:hover{transform:scale(1.04)}
+.av img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border-radius:50%}
+.av-lbl{font-size:13px;color:var(--blue);font-weight:700;cursor:pointer;margin-top:8px}
+
+/* OTP */
+.otp-row{display:flex;gap:9px;justify-content:center;margin:26px 0 18px}
+.otp-b{width:48px;height:56px;border:2px solid var(--g2);border-radius:var(--rs);background:var(--g1);font-size:22px;font-weight:800;font-family:var(--font);text-align:center;color:var(--blk);outline:none;transition:border-color .2s,background .2s}
+.otp-b:focus{border-color:var(--blue);background:var(--wh)}
+
+/* ════════════════════ HOME ════════════════════ */
+#home{background:var(--g1)}
+.home-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 10px;background:var(--wh);flex-shrink:0;box-shadow:0 1px 0 var(--g2)}
+.home-logo{font-size:24px;font-weight:900;color:var(--blk);letter-spacing:-1px}
+.map-box{height:270px;position:relative;overflow:hidden;flex-shrink:0}
+.home-sheet{flex:1;background:var(--wh);border-radius:24px 24px 0 0;margin-top:-28px;padding:20px 20px 8px;overflow-y:auto;box-shadow:0 -4px 24px rgba(0,0,0,.06)}
+.home-sheet::-webkit-scrollbar{display:none}
+
+.srch{display:flex;align-items:center;gap:11px;background:var(--g1);border:2px solid var(--g2);border-radius:var(--r);padding:13px 16px;cursor:pointer;margin-bottom:14px;transition:border-color .2s}
+.srch:hover{border-color:var(--blue)}
+.srch span{font-size:13px;color:var(--g4);flex:1;font-weight:600}
+
+.qplaces{display:flex;gap:10px;margin-bottom:20px}
+.qp{flex:1;display:flex;align-items:center;gap:9px;background:var(--g1);border-radius:var(--rs);padding:11px 13px;cursor:pointer;transition:background .15s}
+.qp:hover{background:var(--g2)}
+.qp-ico{font-size:18px}
+.qp-name{font-size:13px;font-weight:700;color:var(--blk)}
+.qp-addr{font-size:11px;color:var(--g4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.sec-t{font-size:15px;font-weight:800;color:var(--blk)}
+.sec-l{font-size:12px;font-weight:700;color:var(--blue);cursor:pointer}
+
+.sug-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.sug{display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer}
+.sug-ico{width:54px;height:54px;background:var(--g1);border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:24px;transition:background .15s,transform .15s}
+.sug:hover .sug-ico{background:var(--g2);transform:scale(1.06)}
+.sug-lbl{font-size:11px;font-weight:600;color:var(--g5)}
+
+.vtabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.vtabs::-webkit-scrollbar{display:none}
+.vtab{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 18px;border-radius:var(--rs);border:2px solid var(--g2);cursor:pointer;background:var(--wh);transition:all .15s;flex-shrink:0;position:relative}
+.vtab.sel{border-color:var(--blue);background:var(--blue-l)}
+.vtab-ico{font-size:26px}
+.vtab-n{font-size:11px;font-weight:700;color:var(--blk)}
+.badge{position:absolute;top:-8px;right:-8px;background:var(--pur);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:99px;white-space:nowrap}
+.bdg-inline{background:var(--pur);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:99px;margin-left:6px}
+
+/* ════════════════════ VEHICLE SELECT ════════════════════ */
+#vsel{background:var(--g1)}
+.vs-map{height:210px;position:relative;overflow:hidden;flex-shrink:0}
+.vs-sheet{flex:1;background:var(--wh);border-radius:24px 24px 0 0;margin-top:-22px;display:flex;flex-direction:column;box-shadow:0 -4px 20px rgba(0,0,0,.07);overflow:hidden}
+.route-bar{padding:14px 20px;border-bottom:1px solid var(--g2);flex-shrink:0}
+.route-row{display:flex;align-items:center;gap:11px;padding:6px 0}
+.rdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.rdot.org{background:var(--g4)}
+.rdot.dst{background:var(--blue)}
+.rline{width:1px;height:12px;background:var(--g3);margin-left:4px}
+.rtxt{font-size:14px;font-weight:600;color:var(--blk);flex:1}
+.radd{margin-left:auto;width:26px;height:26px;border-radius:50%;background:var(--g1);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--g4)}
+.vlist{flex:1;overflow-y:auto;padding:6px 14px}
+.vlist::-webkit-scrollbar{display:none}
+.vi{display:flex;align-items:center;gap:12px;padding:12px 8px;border-radius:var(--rs);cursor:pointer;transition:background .15s;position:relative}
+.vi:hover{background:var(--g1)}
+.vi.sel{background:var(--blue-l)}
+.vi.sel::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--blue);border-radius:99px}
+.vi-ico{font-size:36px;width:50px;text-align:center;flex-shrink:0}
+.vi-info{flex:1;min-width:0}
+.vi-name{font-size:14px;font-weight:700;color:var(--blk);display:flex;align-items:center}
+.vi-meta{font-size:11px;color:var(--g4);margin-top:2px}
+.vi-price{font-size:16px;font-weight:900;color:var(--blk);flex-shrink:0}
+.vs-foot{padding:12px 20px 36px;border-top:1px solid var(--g2);flex-shrink:0;background:var(--wh)}
+.vs-pay{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--g4);margin-bottom:10px}
+.vs-pay span{font-weight:700;color:var(--g5)}
+
+/* ════════════════════ DRIVER ROUTE ════════════════════ */
+.dr-map{position:relative;height:390px;flex-shrink:0;overflow:hidden}
+.eta-chip{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:var(--wh);border-radius:99px;padding:10px 22px;box-shadow:0 6px 28px rgba(0,0,0,.16);text-align:center;z-index:20;white-space:nowrap}
+.eta-lbl{font-size:10px;color:var(--g4);font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.eta-num{font-size:36px;font-weight:900;color:var(--blk);line-height:1;letter-spacing:-2px}
+.eta-unit{font-size:12px;color:var(--g4);font-weight:600}
+.dr-sheet{flex:1;background:var(--wh);border-radius:24px 24px 0 0;margin-top:-22px;padding:18px 18px 28px;overflow-y:auto}
+.dr-sheet::-webkit-scrollbar{display:none}
+.dstat{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.dot-grn{width:10px;height:10px;border-radius:50%;background:var(--grn);flex-shrink:0;box-shadow:0 0 0 4px rgba(46,204,113,.15)}
+.dstat-txt .tt{font-size:15px;font-weight:800;color:var(--blk)}
+.dstat-txt .ss{font-size:12px;color:var(--g4);margin-top:2px}
+.dcard{display:flex;align-items:center;gap:12px;background:var(--g1);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.dav{width:50px;height:50px;border-radius:50%;background:var(--blue-l);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden}
+.dav img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.dn{font-size:15px;font-weight:800;color:var(--blk)}
+.dr{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--g4);margin-top:2px}
+.dr .star{color:var(--yel)}
+.dveh{font-size:12px;color:var(--g4);margin-top:2px}
+.plate{background:var(--blk);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;font-family:monospace;letter-spacing:1px;margin-left:5px}
+.dbtns{display:flex;gap:8px;margin-left:auto}
+.dact{width:44px;height:44px;border-radius:50%;background:var(--wh);border:1px solid var(--g2);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:transform .15s;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.dact:hover{transform:scale(1.07)}
+.safe-box{display:flex;gap:10px;background:var(--blue-l);border-radius:var(--rs);padding:12px}
+.safe-box .ico{font-size:15px;flex-shrink:0;margin-top:1px}
+.safe-box .txt{font-size:12px;color:var(--g5);line-height:1.5}
+.safe-box .txt b{color:var(--blue)}
+
+/* ════════════════════ TRIP PROGRESS ════════════════════ */
+.tp-map{height:390px;position:relative;overflow:hidden;flex-shrink:0}
+.tp-chip{position:absolute;top:56px;left:16px;right:16px;background:var(--wh);border-radius:var(--r);padding:11px 15px;box-shadow:0 4px 20px rgba(0,0,0,.12);z-index:20;display:flex;align-items:center;gap:11px}
+.tp-chip-lbl{font-size:10px;color:var(--g4);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.tp-chip-dest{font-size:14px;font-weight:800;color:var(--blk)}
+.tp-sheet{flex:1;background:var(--wh);border-radius:24px 24px 0 0;margin-top:-22px;padding:18px 18px 28px;overflow-y:auto}
+.tp-sheet::-webkit-scrollbar{display:none}
+.detail-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dl{font-size:13px;color:var(--g4);font-weight:500}
+.dv{font-size:14px;font-weight:700;color:var(--blk)}
+.share-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border:2px solid var(--blue);border-radius:var(--r);background:transparent;color:var(--blue);font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;transition:background .15s}
+.share-btn:hover{background:var(--blue-l)}
+
+/* ════════════════════ TRIP COMPLETE ════════════════════ */
+#tcomplete{background:#0D0D1C}
+.tc-scroll{flex:1;overflow-y:auto;padding:0 18px 12px}
+.tc-scroll::-webkit-scrollbar{display:none}
+.dark-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:var(--rl);padding:20px;margin-bottom:12px}
+.tc-lbl{font-size:11px;color:rgba(255,255,255,.45);font-weight:700;text-align:center;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.tc-amount{font-size:48px;font-weight:900;color:#fff;letter-spacing:-3px;text-align:center;line-height:1}
+.tc-details-btn{display:flex;justify-content:center;margin-top:12px}
+.tc-details-btn button{background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.6);font-family:var(--font);font-size:12px;font-weight:700;padding:7px 16px;border-radius:99px;cursor:pointer;transition:background .15s}
+.tc-details-btn button:hover{background:rgba(255,255,255,.16)}
+.tc-rate-t{font-size:15px;font-weight:800;color:#fff;text-align:center;margin-bottom:14px}
+.stars{display:flex;justify-content:center;gap:7px;margin-bottom:14px}
+.star{font-size:34px;cursor:pointer;transition:transform .15s;color:rgba(255,255,255,.18);line-height:1}
+.star.on{color:var(--yel)}
+.star:hover{transform:scale(1.2)}
+.tc-comment{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--rs);padding:11px 13px;font-family:var(--font);font-size:13px;color:#fff;outline:none;resize:none;height:70px}
+.tc-comment::placeholder{color:rgba(255,255,255,.28)}
+.tc-pay-row{display:flex;align-items:center;justify-content:space-between}
+.visa-badge{background:var(--blue);color:#fff;font-size:9px;font-weight:900;padding:3px 7px;border-radius:4px;letter-spacing:.5px}
+.tc-pay-lbl{font-size:13px;color:rgba(255,255,255,.55);margin-left:8px}
+.tc-pay-val{font-size:15px;font-weight:900;color:#fff}
+
+/* ════════════════════ DRAWER ════════════════════ */
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.52);z-index:100;opacity:0;pointer-events:none;transition:opacity .3s}
+.ov.op{opacity:1;pointer-events:all}
+.drw{position:absolute;top:0;left:0;bottom:0;width:292px;background:#0D0D1C;z-index:101;transform:translateX(-100%);transition:transform .3s ease;display:flex;flex-direction:column}
+.drw.op{transform:none}
+.drw-hdr{padding:52px 22px 22px;border-bottom:1px solid rgba(255,255,255,.07)}
+.drw-logo{font-size:26px;font-weight:900;color:#fff;letter-spacing:-1px;margin-bottom:18px}
+.drw-user{display:flex;align-items:center;gap:13px}
+.drw-av{width:46px;height:46px;border-radius:50%;background:var(--blue-l);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;overflow:hidden}
+.drw-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.drw-name{font-size:15px;font-weight:800;color:#fff}
+.drw-rating{display:flex;align-items:center;gap:4px;font-size:12px;color:rgba(255,255,255,.45);margin-top:2px}
+.drw-rating .s{color:var(--yel)}
+.drw-nav{flex:1;padding:8px 0;overflow-y:auto}
+.drw-nav::-webkit-scrollbar{display:none}
+.drw-item{display:flex;align-items:center;gap:14px;padding:13px 22px;cursor:pointer;transition:background .15s}
+.drw-item:hover{background:rgba(255,255,255,.05)}
+.drw-item.act{background:rgba(53,53,240,.18)}
+.drw-ico{font-size:19px;width:22px;text-align:center;flex-shrink:0}
+.drw-lbl{font-size:14px;font-weight:600;color:rgba(255,255,255,.82)}
+.drw-foot{padding:14px 22px 48px;border-top:1px solid rgba(255,255,255,.07)}
+.drw-drive{display:flex;align-items:center;gap:9px;width:100%;padding:13px 16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);cursor:pointer;color:rgba(255,255,255,.78);font-family:var(--font);font-size:13px;font-weight:700;transition:background .15s}
+.drw-drive:hover{background:rgba(255,255,255,.12)}
+
+/* ════════════════════ INNER SCREENS ════════════════════ */
+.inn{background:var(--g1)}
+.ic{flex:1;overflow-y:auto;padding:14px 16px;-webkit-overflow-scrolling:touch}
+.ic::-webkit-scrollbar{display:none}
+.tab-bar{display:flex;padding:0 18px;border-bottom:1px solid var(--g2);background:var(--wh);flex-shrink:0}
+.tab{flex:1;text-align:center;padding:13px 0 11px;font-size:13px;font-weight:700;color:var(--g4);border-bottom:3px solid transparent;cursor:pointer;transition:all .2s}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.hist-date{font-size:11px;font-weight:800;color:var(--g4);padding:14px 0 7px;text-transform:uppercase;letter-spacing:.5px}
+.hist-item{display:flex;align-items:center;gap:12px;background:var(--wh);border-radius:var(--r);padding:15px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 8px rgba(0,0,0,.06);transition:transform .15s}
+.hist-item:hover{transform:translateY(-1px)}
+.hist-ico{width:42px;height:42px;border-radius:50%;background:var(--g1);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.hist-dest{font-size:14px;font-weight:700;color:var(--blk)}
+.hist-meta{font-size:11px;color:var(--g4);margin-top:2px}
+.hist-price{font-size:14px;font-weight:900;color:var(--blk);text-align:right}
+.hist-type{font-size:11px;color:var(--g4);text-align:right;margin-top:2px}
+.pay-stitle{font-size:11px;font-weight:800;color:var(--g4);padding:14px 0 7px;text-transform:uppercase;letter-spacing:.5px}
+.pay-item{display:flex;align-items:center;gap:13px;background:var(--wh);border-radius:var(--r);padding:15px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 8px rgba(0,0,0,.06);transition:background .15s}
+.pay-item:hover{background:var(--g1)}
+.pay-ico{font-size:22px;flex-shrink:0}
+.pay-name{font-size:14px;font-weight:700;color:var(--blk)}
+.pay-sub{font-size:11px;color:var(--g4);margin-top:2px}
+.def-badge{background:var(--blue);color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px}
+.chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--g3);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex-shrink:0}
+.chk.on{background:var(--blue);border-color:var(--blue)}
+.add-pay{display:flex;align-items:center;gap:13px;background:var(--wh);border-radius:var(--r);padding:14px;margin-bottom:8px;cursor:pointer;border:1px solid var(--g2);transition:background .15s}
+.add-pay:hover{background:var(--g1)}
+.add-pay-ico{width:40px;height:40px;border-radius:var(--rs);background:var(--g1);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.add-pay-lbl{font-size:14px;font-weight:600;color:var(--blk)}
+.arr{margin-left:auto;color:var(--g3);font-size:18px}
+.promo-srch{display:flex;align-items:center;gap:10px;background:var(--wh);border:2px solid var(--g2);border-radius:var(--r);padding:13px 15px;margin-bottom:10px;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.promo-srch:focus-within{border-color:var(--blue)}
+.promo-srch input{flex:1;border:none;background:transparent;font-family:var(--font);font-size:13px;color:var(--blk);outline:none}
+.promo-srch input::placeholder{color:var(--g3)}
+.promo-apply{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-family:var(--font);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.promo-card{background:var(--wh);border-radius:var(--r);padding:16px;margin-bottom:9px;display:flex;gap:14px;cursor:pointer;box-shadow:0 1px 8px rgba(0,0,0,.06);transition:transform .15s}
+.promo-card:hover{transform:translateY(-1px)}
+.promo-ico{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.promo-ico.pur{background:#F2EAFF}
+.promo-ico.grn{background:#EAFFF3}
+.promo-disc{font-size:17px;font-weight:900;color:var(--blk)}
+.promo-desc{font-size:12px;color:var(--g4);margin-top:4px;line-height:1.4}
+.promo-exp{font-size:11px;color:var(--g3);margin-top:5px}
+.promo-terms{text-align:center;font-size:12px;color:var(--blue);font-weight:700;padding:8px;cursor:pointer}
+.acc-profile{background:var(--wh);border-radius:var(--rl);overflow:hidden;margin-bottom:11px;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.acc-ph{display:flex;align-items:center;gap:14px;padding:18px 18px;cursor:pointer;transition:background .15s}
+.acc-ph:hover{background:var(--g1)}
+.acc-av{width:58px;height:58px;border-radius:50%;background:var(--blue-l);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex-shrink:0}
+.acc-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.acc-name{font-size:16px;font-weight:900;color:var(--blk)}
+.acc-stars{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--g4);margin-top:3px}
+.acc-stars .s{color:var(--yel)}
+.acc-menu{background:var(--wh);border-radius:var(--rl);overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.acc-mi{display:flex;align-items:center;gap:14px;padding:15px 18px;border-bottom:1px solid var(--g1);cursor:pointer;transition:background .15s}
+.acc-mi:last-child{border-bottom:none}
+.acc-mi:hover{background:var(--g1)}
+.acc-mi-ico{font-size:19px;width:26px;text-align:center;flex-shrink:0}
+.acc-mi-lbl{flex:1;font-size:14px;font-weight:600;color:var(--blk)}
+.acc-mi-val{font-size:13px;font-weight:700;color:var(--g4)}
+.acc-mi.danger .acc-mi-lbl{color:var(--red)}
+
+/* ════════════════════ MAP SVG ════════════════════ */
+.map-svg{width:100%;height:100%;position:absolute;inset:0}
+@keyframes carAnim{
+  0%{transform:translate(0,0)}
+  20%{transform:translate(0,-40px)}
+  40%{transform:translate(-30px,-70px)}
+  60%{transform:translate(-50px,-110px)}
+  80%{transform:translate(-40px,-150px)}
+  100%{transform:translate(-40px,-190px)}
+}
+@keyframes pulse2{0%,100%{opacity:.8;r:10}50%{opacity:.4;r:14}}
+.car-anim{animation:carAnim 12s ease-in-out infinite alternate}
+
+/* ════════════════════ TOAST ════════════════════ */
+.toast{position:absolute;bottom:90px;left:20px;right:20px;background:rgba(10,10,18,.92);backdrop-filter:blur(12px);color:#fff;border-radius:var(--r);padding:13px 16px;font-size:13px;font-weight:600;z-index:300;opacity:0;transform:translateY(8px);transition:all .25s;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+
+/* ════════════════════ LOADING SPINNER ════════════════════ */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+
+/* ════════════════════ RESPONSIVE ════════════════════ */
+@media(max-width:420px){.ph{width:100vw;height:100dvh;border-radius:0}body{background:#000}}
+</style>
+</head>
+<body>
+<div class="ph" id="app">
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════ SPLASH ══════════ -->
+<div class="sc act" id="splash">
+  <div style="position:absolute;inset:0;background:linear-gradient(145deg,#3535F0,#1010A0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+    <div class="splash-ring" style="width:500px;height:500px;top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+    <div class="splash-ring" style="width:360px;height:360px;top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+    <div class="splash-ring" style="width:220px;height:220px;top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+    <div class="splash-logo">Mova</div>
+    <div class="splash-tag">Seu destino, a um toque</div>
+  </div>
+</div>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div class="sc" id="login">
+  <div class="sb"><span class="t">9:41</span><div class="ic">
+    <svg viewBox="0 0 24 24"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+    <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+  </div></div>
+  <div class="scroll" style="padding:0 26px">
+    <div style="padding:20px 0 28px">
+      <div class="auth-logo">Mova</div>
+      <div class="auth-h">Boas-vindas de volta</div>
+      <div class="auth-sub">Entre na sua conta para continuar</div>
+    </div>
+    <div class="ig">
+      <div class="il">E-mail ou telefone</div>
+      <div class="if"><span class="ico">✉️</span><input type="text" id="le" placeholder="seu@email.com" /></div>
+    </div>
+    <div class="ig">
+      <div class="il">Senha</div>
+      <div class="if"><span class="ico">🔒</span><input type="password" id="lp" placeholder="••••••••" /></div>
+    </div>
+    <div style="text-align:right;margin:-4px 0 18px"><span style="font-size:12px;color:var(--blue);font-weight:700;cursor:pointer">Esqueci minha senha</span></div>
+    <button class="btn btn-p" id="login-btn" onclick="doLogin()">Entrar</button>
+    <div class="auth-or"><span>ou continue com</span></div>
+    <div style="display:flex;gap:10px;margin-bottom:8px">
+      <button class="btn btn-g" style="font-size:13px" onclick="showToast('Em breve! 🍎')">🍎 Apple</button>
+      <button class="btn btn-g" style="font-size:13px" onclick="showToast('Em breve! 🅖')">🅖 Google</button>
+    </div>
+    <div class="auth-switch">Não tem conta? <a onclick="go('reg1')">Cadastre-se grátis</a></div>
+  </div>
+</div>
+
+<!-- ══════════ REGISTER 1 ══════════ -->
+<div class="sc" id="reg1">
+  <div class="sb"><span class="t">9:41</span><div class="ic">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+  </div></div>
+  <div class="nb"><button class="ibtn" onclick="go('login')">←</button><span class="nb-title">Criar conta</span><div class="ibtn inv"></div></div>
+  <div style="padding:0 26px 8px"><div class="steps"><div class="step on"></div><div class="step"></div><div class="step"></div></div><div style="font-size:11px;color:var(--g4);font-weight:700;margin-top:5px;text-transform:uppercase;letter-spacing:.3px">Passo 1 de 3 — Perfil</div></div>
+  <div class="scroll" style="padding:16px 26px 0">
+    <div class="av-wrap">
+      <div class="av" onclick="triggerPhoto()" id="av1"><span id="av1-ph" style="font-size:38px">🤳</span><img id="av1-img" style="display:none" /></div>
+      <div class="av-lbl" onclick="triggerPhoto()">Adicionar foto de perfil</div>
+      <input type="file" accept="image/*" id="photo-inp" style="display:none" onchange="handlePhoto(event)">
+    </div>
+    <div class="ig">
+      <div class="il">Nome completo</div>
+      <div class="if"><span class="ico">👤</span><input type="text" id="rn" placeholder="Seu nome completo" /></div>
+    </div>
+  </div>
+  <div style="padding:18px 26px 44px"><button class="btn btn-p" onclick="regStep1()">Continuar</button></div>
+</div>
+
+<!-- ══════════ REGISTER 2 ══════════ -->
+<div class="sc" id="reg2">
+  <div class="sb"><span class="t">9:41</span><div class="ic">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2 2v16"/></svg>
+  </div></div>
+  <div class="nb"><button class="ibtn" onclick="go('reg1')">←</button><span class="nb-title">Criar conta</span><div class="ibtn inv"></div></div>
+  <div style="padding:0 26px 8px"><div class="steps"><div class="step on"></div><div class="step on"></div><div class="step"></div></div><div style="font-size:11px;color:var(--g4);font-weight:700;margin-top:5px;text-transform:uppercase;letter-spacing:.3px">Passo 2 de 3 — Contato</div></div>
+  <div class="scroll" style="padding:16px 26px 0">
+    <div class="ig">
+      <div class="il">E-mail</div>
+      <div class="if"><span class="ico">✉️</span><input type="email" id="re" placeholder="seu@email.com" /></div>
+    </div>
+    <div class="ig">
+      <div class="il">Número de telefone</div>
+      <div class="if"><span class="ico">📱</span><input type="tel" id="rph" placeholder="(11) 99999-9999" oninput="fmtPhone(this)" /></div>
+    </div>
+    <div class="ig">
+      <div class="il">Senha</div>
+      <div class="if"><span class="ico">🔒</span><input type="password" id="rpw" placeholder="Mínimo 6 caracteres" /></div>
+    </div>
+    <div style="font-size:11px;color:var(--g4);line-height:1.7;margin-top:4px">Ao continuar, você concorda com os <span style="color:var(--blue);cursor:pointer;font-weight:700">Termos de Uso</span> e <span style="color:var(--blue);cursor:pointer;font-weight:700">Política de Privacidade</span>.</div>
+  </div>
+  <div style="padding:18px 26px 44px"><button class="btn btn-p" onclick="regStep2()">Enviar código de verificação</button></div>
+</div>
+
+<!-- ══════════ OTP ══════════ -->
+<div class="sc" id="otp">
+  <div class="sb"><span class="t">9:41</span><div class="ic">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2 2v16"/></svg>
+  </div></div>
+  <div class="nb"><button class="ibtn" onclick="go('reg2')">←</button><span class="nb-title">Verificação</span><div class="ibtn inv"></div></div>
+  <div style="padding:0 26px 8px"><div class="steps"><div class="step on"></div><div class="step on"></div><div class="step on"></div></div><div style="font-size:11px;color:var(--g4);font-weight:700;margin-top:5px;text-transform:uppercase;letter-spacing:.3px">Passo 3 de 3 — Verificação</div></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:28px 26px 0">
+    <div style="font-size:52px;margin-bottom:14px">📲</div>
+    <div style="font-size:22px;font-weight:900;color:var(--blk);text-align:center;letter-spacing:-.5px">Verifique seu número</div>
+    <div style="font-size:13px;color:var(--g4);text-align:center;margin-top:8px;line-height:1.6">Enviamos um código SMS para<br><strong id="otp-ph" style="color:var(--blk)">(11) 99999-9999</strong></div>
+    <div class="otp-row">
+      <input class="otp-b" maxlength="1" type="tel" id="o0" oninput="otpIn(event,0)" onkeydown="otpKd(event,0)">
+      <input class="otp-b" maxlength="1" type="tel" id="o1" oninput="otpIn(event,1)" onkeydown="otpKd(event,1)">
+      <input class="otp-b" maxlength="1" type="tel" id="o2" oninput="otpIn(event,2)" onkeydown="otpKd(event,2)">
+      <input class="otp-b" maxlength="1" type="tel" id="o3" oninput="otpIn(event,3)" onkeydown="otpKd(event,3)">
+      <input class="otp-b" maxlength="1" type="tel" id="o4" oninput="otpIn(event,4)" onkeydown="otpKd(event,4)">
+      <input class="otp-b" maxlength="1" type="tel" id="o5" oninput="otpIn(event,5)" onkeydown="otpKd(event,5)">
+    </div>
+    <div style="font-size:13px;color:var(--g4)">Não recebeu? <span style="color:var(--blue);font-weight:700;cursor:pointer" onclick="showToast('Código reenviado! ✅')">Reenviar código</span></div>
+    <div style="margin-top:10px;font-size:12px;color:var(--g3)">Código de teste: <strong style="color:var(--blue);font-size:15px">123456</strong></div>
+  </div>
+  <div style="padding:18px 26px 44px"><button class="btn btn-p" id="otp-btn" onclick="verifyOTP()">Verificar e entrar</button></div>
+</div>
+
+<!-- ══════════ HOME ══════════ -->
+<div class="sc" id="home">
+  <div class="home-hdr">
+    <button class="ibtn" onclick="openDrawer()">☰</button>
+    <div class="home-logo">Mova</div>
+    <button class="ibtn" onclick="showToast('Sem novas notificações 🔔')">🔔</button>
+  </div>
+  <div class="map-box">
+    <svg class="map-svg" viewBox="0 0 390 270" xmlns="http://www.w3.org/2000/svg">
+      <rect width="390" height="270" fill="#E4E9EF"/>
+      <rect x="170" y="0" width="15" height="270" fill="#C8D5DC"/>
+      <rect x="185" y="0" width="22" height="270" fill="#F0F4F7"/>
+      <rect x="60" y="0" width="12" height="270" fill="#F0F4F7"/>
+      <rect x="140" y="0" width="10" height="270" fill="#C8D5DC"/>
+      <rect x="240" y="0" width="14" height="270" fill="#F0F4F7"/>
+      <rect x="320" y="0" width="10" height="270" fill="#C8D5DC"/>
+      <rect x="0" y="50" width="390" height="18" fill="#F0F4F7"/>
+      <rect x="0" y="130" width="390" height="14" fill="#F0F4F7"/>
+      <rect x="0" y="200" width="390" height="18" fill="#F0F4F7"/>
+      <rect x="0" y="245" width="390" height="12" fill="#F0F4F7"/>
+      <rect x="72" y="68" width="68" height="62" rx="4" fill="#D0D6DC"/>
+      <rect x="150" y="68" width="36" height="62" rx="4" fill="#D4DAE0"/>
+      <rect x="207" y="68" width="33" height="62" rx="4" fill="#CAD0D6"/>
+      <rect x="254" y="68" width="66" height="62" rx="4" fill="#D2D8DE"/>
+      <rect x="72" y="144" width="68" height="56" rx="4" fill="#C8CED4"/>
+      <rect x="150" y="144" width="90" height="56" rx="4" fill="#CCE8D8" opacity=".7"/>
+      <rect x="254" y="144" width="66" height="56" rx="4" fill="#CAD0D6"/>
+      <rect x="72" y="218" width="44" height="27" rx="3" fill="#D0D6DC"/>
+      <rect x="126" y="218" width="60" height="27" rx="3" fill="#D4DAE0"/>
+      <rect x="254" y="218" width="50" height="27" rx="3" fill="#D0D6DC"/>
+      <path d="M194 240 L194 185 Q194 165 210 165 L270 165 Q286 165 286 150 L286 130 Q286 115 270 115 L194 115 L194 60" stroke="#3535F0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="194" cy="155" r="16" fill="rgba(53,53,240,.12)"/>
+      <circle cx="194" cy="155" r="9" fill="#3535F0"/>
+      <circle cx="194" cy="155" r="4" fill="white"/>
+    </svg>
+    <div style="position:absolute;bottom:0;left:0;right:0;height:70px;background:linear-gradient(transparent,rgba(255,255,255,.95))"></div>
+  </div>
+  <div class="home-sheet">
+    <div class="srch" onclick="go('vsel')">
+      <span style="font-size:18px">🔍</span>
+      <span>Para onde você vai?</span>
+    </div>
+    <div class="qplaces">
+      <div class="qp" onclick="go('vsel')">
+        <span class="qp-ico">🏠</span>
+        <div><div class="qp-name">Casa</div><div class="qp-addr">Rua das Flores, 123</div></div>
+      </div>
+      <div class="qp" onclick="go('vsel')">
+        <span class="qp-ico">💼</span>
+        <div><div class="qp-name">Trabalho</div><div class="qp-addr">Av. Paulista, 1000</div></div>
+      </div>
+    </div>
+    <div class="sec-hdr"><span class="sec-t">Sugestões</span><span class="sec-l">Ver tudo</span></div>
+    <div class="sug-grid">
+      <div class="sug" onclick="showToast('🛒 Mercado')"><div class="sug-ico">🛒</div><div class="sug-lbl">Mercado</div></div>
+      <div class="sug" onclick="showToast('🛍️ Shopping')"><div class="sug-ico">🛍️</div><div class="sug-lbl">Shopping</div></div>
+      <div class="sug" onclick="showToast('💪 Academia')"><div class="sug-ico">💪</div><div class="sug-lbl">Academia</div></div>
+      <div class="sug" onclick="go('vsel')"><div class="sug-ico">✈️</div><div class="sug-lbl">Aeroporto</div></div>
+    </div>
+    <div class="sec-hdr" style="margin-top:4px"><span class="sec-t" style="font-size:13px;color:var(--g4);font-weight:700">Tipo de corrida</span></div>
+    <div class="vtabs">
+      <div class="vtab sel" id="tab-carro" onclick="selTab('carro')"><span class="vtab-ico">🚗</span><span class="vtab-n">Carro</span></div>
+      <div class="vtab" id="tab-moto" onclick="selTab('moto')"><span class="vtab-ico">🏍️</span><span class="vtab-n">Moto</span></div>
+      <div class="vtab" id="tab-garupa" onclick="selTab('garupa')"><span class="vtab-ico">🛵</span><span class="vtab-n">Garupa</span><div class="badge">Mais barato</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ VEHICLE SELECT ══════════ -->
+<div class="sc" id="vsel">
+  <div class="vs-map">
+    <div class="sb" style="position:absolute;top:0;left:0;right:0;z-index:10;background:transparent">
+      <span class="t">9:41</span><div class="ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M1 6s4-4 11-4 11 4 11 4"/><path d="M5 10s3-3 7-3 7 3 7 3"/><path d="M9 14s1-1 3-1 3 1 3 1"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      </div>
+    </div>
+    <div class="nb" style="position:absolute;top:36px;left:0;right:0;z-index:10">
+      <button class="ibtn" onclick="go('home')">←</button>
+      <span class="nb-title">Escolha uma opção</span>
+      <div class="ibtn inv"></div>
+    </div>
+    <svg class="map-svg" viewBox="0 0 390 210" xmlns="http://www.w3.org/2000/svg">
+      <rect width="390" height="210" fill="#E4E9EF"/>
+      <rect x="60" y="0" width="12" height="210" fill="#F0F4F7"/>
+      <rect x="140" y="0" width="10" height="210" fill="#F0F4F7"/>
+      <rect x="230" y="0" width="14" height="210" fill="#F0F4F7"/>
+      <rect x="310" y="0" width="10" height="210" fill="#F0F4F7"/>
+      <rect x="0" y="40" width="390" height="14" fill="#F0F4F7"/>
+      <rect x="0" y="110" width="390" height="10" fill="#F0F4F7"/>
+      <rect x="0" y="168" width="390" height="14" fill="#F0F4F7"/>
+      <rect x="72" y="54" width="68" height="56" rx="3" fill="#D0D6DC"/>
+      <rect x="150" y="54" width="80" height="56" rx="3" fill="#D4DAE0"/>
+      <rect x="244" y="54" width="66" height="56" rx="3" fill="#CAD0D6"/>
+      <rect x="72" y="120" width="68" height="48" rx="3" fill="#C8CED4"/>
+      <rect x="150" y="120" width="80" height="48" rx="3" fill="#CCE8D8" opacity=".65"/>
+      <rect x="244" y="120" width="66" height="48" rx="3" fill="#CAD0D6"/>
+      <path d="M195 185 Q195 165 215 165 L265 165 Q280 165 280 150 L280 115 Q280 100 265 100 L195 100 L195 50" stroke="#3535F0" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="195" cy="185" r="6" fill="#8A8A9C"/>
+      <circle cx="195" cy="50" r="10" fill="rgba(53,53,240,.2)"/>
+      <circle cx="195" cy="50" r="7" fill="#3535F0"/>
+      <circle cx="195" cy="50" r="3" fill="white"/>
+    </svg>
+  </div>
+  <div class="vs-sheet">
+    <div class="route-bar">
+      <div class="route-row"><div class="rdot org"></div><div class="rtxt">Rua das Flores, 123</div><button class="radd">+</button></div>
+      <div style="width:1px;height:11px;background:var(--g3);margin-left:4px"></div>
+      <div class="route-row"><div class="rdot dst"></div><div class="rtxt">Av. Paulista, 1000</div></div>
+    </div>
+    <div class="vlist">
+      <div class="vi" id="vi-carro" onclick="selV('carro')"><div class="vi-ico">🚗</div><div class="vi-info"><div class="vi-name">Carro</div><div class="vi-meta">4 min · 1,2 km · Conforto</div></div><div class="vi-price">R$ 15,90</div></div>
+      <div class="vi" id="vi-comfort" onclick="selV('comfort')"><div class="vi-ico">🚙</div><div class="vi-info"><div class="vi-name">Mova Comfort</div><div class="vi-meta">6 min · 1,7 km · Mais conforto</div></div><div class="vi-price">R$ 21,90</div></div>
+      <div class="vi" id="vi-black" onclick="selV('black')"><div class="vi-ico">🚘</div><div class="vi-info"><div class="vi-name">Mova Black</div><div class="vi-meta">8 min · 2,1 km · Premium</div></div><div class="vi-price">R$ 28,90</div></div>
+      <div class="vi sel" id="vi-garupa" onclick="selV('garupa')"><div class="vi-ico">🛵</div><div class="vi-info"><div class="vi-name">Garupa <span class="bdg-inline">Mais barato</span></div><div class="vi-meta">4 min · 1,2 km · Viagem compartilhada</div></div><div class="vi-price">R$ 8,90</div></div>
+      <div class="vi" id="vi-moto" onclick="selV('moto')"><div class="vi-ico">🏍️</div><div class="vi-info"><div class="vi-name">Moto</div><div class="vi-meta">3 min · 0,9 km · Rápido e prático</div></div><div class="vi-price">R$ 9,90</div></div>
+    </div>
+    <div class="vs-foot">
+      <div class="vs-pay"><span>💳</span><span>Forma de pagamento</span><span style="margin-left:auto;font-size:13px;font-weight:700;color:var(--blk)">•••• 1234</span></div>
+      <button class="btn btn-p" id="confirm-btn" onclick="confirmRide()">Confirmar Garupa · R$ 8,90</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ DRIVER ROUTE ══════════ -->
+<div class="sc" id="droute">
+  <div class="dr-map">
+    <div class="sb" style="position:absolute;top:0;left:0;right:0;z-index:20"><span class="t">9:41</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M1 6s4-4 11-4 11 4 11 4"/><path d="M5 10s3-3 7-3 7 3 7 3"/><path d="M9 14s1-1 3-1 3 1 3 1"/><line x1="12" y1="18" x2="12" y2="18"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div></div>
+    <div style="position:absolute;top:44px;left:16px;right:16px;display:flex;justify-content:space-between;z-index:20">
+      <button class="ibtn" onclick="go('home')">←</button>
+      <button class="ibtn" onclick="showToast('Link copiado! 📤')">📤</button>
+    </div>
+    <div class="eta-chip">
+      <div class="eta-lbl">Chegando em</div>
+      <div class="eta-num" id="eta-n">2</div>
+      <div class="eta-unit">min</div>
+    </div>
+    <svg class="map-svg" viewBox="0 0 390 390" xmlns="http://www.w3.org/2000/svg">
+      <rect width="390" height="390" fill="#E4E9EF"/>
+      <rect x="60" y="0" width="12" height="390" fill="#F0F4F7"/>
+      <rect x="140" y="0" width="10" height="390" fill="#F0F4F7"/>
+      <rect x="230" y="0" width="14" height="390" fill="#F0F4F7"/>
+      <rect x="310" y="0" width="10" height="390" fill="#F0F4F7"/>
+      <rect x="0" y="60" width="390" height="16" fill="#F0F4F7"/>
+      <rect x="0" y="150" width="390" height="12" fill="#F0F4F7"/>
+      <rect x="0" y="230" width="390" height="16" fill="#F0F4F7"/>
+      <rect x="0" y="320" width="390" height="12" fill="#F0F4F7"/>
+      <rect x="72" y="76" width="68" height="74" rx="3" fill="#D0D6DC"/>
+      <rect x="150" y="76" width="80" height="74" rx="3" fill="#D4DAE0"/>
+      <rect x="244" y="76" width="66" height="74" rx="3" fill="#CAD0D6"/>
+      <rect x="72" y="162" width="68" height="68" rx="3" fill="#C8CED4"/>
+      <rect x="150" y="162" width="80" height="68" rx="3" fill="#CCE8D8" opacity=".65"/>
+      <rect x="244" y="162" width="66" height="68" rx="3" fill="#CAD0D6"/>
+      <rect x="72" y="246" width="68" height="74" rx="3" fill="#D0D6DC"/>
+      <rect x="150" y="246" width="80" height="74" rx="3" fill="#D4DAE0"/>
+      <rect x="244" y="246" width="66" height="74" rx="3" fill="#CAD0D6"/>
+      <path d="M194 355 L194 280 Q194 260 212 260 L274 260 Q288 260 288 246 L288 200 Q288 186 274 186 L194 186 L194 100" stroke="#3535F0" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="194" cy="355" r="8" fill="#8A8A9C"/>
+      <circle cx="194" cy="355" r="4" fill="white"/>
+      <circle cx="194" cy="100" r="12" fill="rgba(53,53,240,.2)"/>
+      <circle cx="194" cy="100" r="8" fill="#3535F0"/>
+      <circle cx="194" cy="100" r="4" fill="white"/>
+      <g id="car-g" class="car-anim">
+        <circle cx="288" cy="200" r="16" fill="white" filter="drop-shadow(0 2px 6px rgba(0,0,0,.2))"/>
+        <text x="288" y="206" text-anchor="middle" font-size="18">🛵</text>
+      </g>
+    </svg>
+  </div>
+  <div class="dr-sheet">
+    <div class="dstat">
+      <div class="dot-grn"></div>
+      <div class="dstat-txt">
+        <div class="tt">Motorista a caminho</div>
+        <div class="ss" id="eta-txt">Chega em 2 min</div>
+      </div>
+    </div>
+    <div class="dcard">
+      <div class="dav" id="dav-dr">😊</div>
+      <div style="flex:1">
+        <div class="dn">Rafael</div>
+        <div class="dr"><span class="star">⭐</span>4.9 · 128 viagens</div>
+        <div class="dveh">Chevrolet Onix · Branco <span class="plate">ABC1D23</span></div>
+      </div>
+      <div class="dbtns">
+        <button class="dact" onclick="showToast('Ligando para Rafael... 📞')">📞</button>
+        <button class="dact" onclick="showToast('Chat aberto! 💬')">💬</button>
+      </div>
+    </div>
+    <div class="safe-box">
+      <span class="ico">🛡️</span>
+      <div class="txt"><b>Sua segurança é importante para nós.</b> Acompanhe sua viagem em tempo real e compartilhe com alguém de confiança.</div>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn btn-danger" onclick="cancelRide()">Cancelar corrida</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TRIP IN PROGRESS ══════════ -->
+<div class="sc" id="tripgo">
+  <div class="tp-map">
+    <div class="sb" style="position:absolute;top:0;left:0;right:0;z-index:20"><span class="t">9:41</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M1 6s4-4 11-4 11 4 11 4"/><path d="M5 10s3-3 7-3 7 3 7 3"/><path d="M9 14s1-1 3-1 3 1 3 1"/><line x1="12" y1="18" x2="12" y2="18"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div></div>
+    <div style="position:absolute;top:42px;left:16px;z-index:20">
+      <div style="background:white;border-radius:var(--r);padding:9px 14px;box-shadow:0 4px 18px rgba(0,0,0,.14)">
+        <div style="font-size:10px;color:var(--g4);font-weight:700;text-transform:uppercase;letter-spacing:.3px">Em andamento</div>
+      </div>
+    </div>
+    <div class="tp-chip">
+      <span style="font-size:20px">📍</span>
+      <div>
+        <div class="tp-chip-lbl">Destino</div>
+        <div class="tp-chip-dest">Av. Paulista, 1000</div>
+      </div>
+    </div>
+    <svg class="map-svg" viewBox="0 0 390 390" xmlns="http://www.w3.org/2000/svg">
+      <rect width="390" height="390" fill="#E4E9EF"/>
+      <rect x="60" y="0" width="12" height="390" fill="#F0F4F7"/>
+      <rect x="140" y="0" width="10" height="390" fill="#F0F4F7"/>
+      <rect x="230" y="0" width="14" height="390" fill="#F0F4F7"/>
+      <rect x="310" y="0" width="10" height="390" fill="#F0F4F7"/>
+      <rect x="0" y="60" width="390" height="16" fill="#F0F4F7"/>
+      <rect x="0" y="150" width="390" height="12" fill="#F0F4F7"/>
+      <rect x="0" y="230" width="390" height="16" fill="#F0F4F7"/>
+      <rect x="0" y="320" width="390" height="12" fill="#F0F4F7"/>
+      <rect x="72" y="76" width="68" height="74" rx="3" fill="#D0D6DC"/>
+      <rect x="150" y="76" width="80" height="74" rx="3" fill="#D4DAE0"/>
+      <rect x="244" y="76" width="66" height="74" rx="3" fill="#CAD0D6"/>
+      <rect x="72" y="162" width="68" height="68" rx="3" fill="#C8CED4"/>
+      <rect x="150" y="162" width="80" height="68" rx="3" fill="#CCE8D8" opacity=".65"/>
+      <rect x="244" y="162" width="66" height="68" rx="3" fill="#CAD0D6"/>
+      <rect x="72" y="246" width="68" height="74" rx="3" fill="#D0D6DC"/>
+      <rect x="150" y="246" width="80" height="74" rx="3" fill="#D4DAE0"/>
+      <path d="M194 355 L194 280 Q194 260 212 260 L274 260 Q288 260 288 246 L288 180" stroke="#3535F0" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="6,0" opacity=".25"/>
+      <path d="M288 180 Q288 150 270 130 L194 130 L194 90" stroke="#3535F0" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="194" cy="90" r="12" fill="rgba(53,53,240,.2)"/>
+      <circle cx="194" cy="90" r="8" fill="#3535F0"/>
+      <circle cx="194" cy="90" r="4" fill="white"/>
+      <circle cx="288" cy="175" r="16" fill="white" filter="drop-shadow(0 2px 6px rgba(0,0,0,.2))"/>
+      <text x="288" y="181" text-anchor="middle" font-size="18">🛵</text>
+    </svg>
+  </div>
+  <div class="tp-sheet">
+    <div class="dcard" style="margin-bottom:14px">
+      <div class="dav" id="dav-tp">😊</div>
+      <div style="flex:1">
+        <div class="dn">Rafael</div>
+        <div class="dr"><span class="star">⭐</span>4.9</div>
+        <div class="dveh">Chevrolet Onix · Branco <span class="plate">ABC1D23</span></div>
+      </div>
+      <div class="dbtns">
+        <button class="dact" onclick="showToast('Ligando... 📞')">📞</button>
+        <button class="dact" onclick="showToast('Chat! 💬')">💬</button>
+      </div>
+    </div>
+    <div class="detail-row"><span class="dl">Valor da corrida</span><div style="display:flex;align-items:center;gap:8px"><span class="dv">R$ 8,90</span><button onclick="showToast('Detalhes da corrida')" style="background:none;border:none;font-size:12px;color:var(--blue);font-weight:700;cursor:pointer">Detalhes ▾</button></div></div>
+    <div class="div"></div>
+    <button class="share-btn" onclick="showToast('Link de rastreamento copiado! 📤')">📤 Compartilhar corrida</button>
+    <div style="margin-top:10px">
+      <button class="btn btn-g" onclick="go('tcomplete')" style="color:var(--g5);font-size:13px">Simular chegada ao destino →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TRIP COMPLETE ══════════ -->
+<div class="sc" id="tcomplete" style="background:#0D0D1C">
+  <div class="sb sb-dark" style="padding:14px 26px 4px"><span class="t" style="color:white">9:41</span><div class="ic" style="color:rgba(255,255,255,.8)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:rgba(255,255,255,.8)"><path d="M1 6s4-4 11-4 11 4 11 4"/><path d="M5 10s3-3 7-3 7 3 7 3"/><path d="M9 14s1-1 3-1 3 1 3 1"/><line x1="12" y1="18" x2="12" y2="18"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:rgba(255,255,255,.8)"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div></div>
+  <div class="nb nb-dark"><button class="ibtn dark" onclick="go('home')">←</button><span class="nb-title" style="color:white">Corrida finalizada</span><div class="ibtn inv"></div></div>
+  <div class="tc-scroll">
+    <div class="dark-card">
+      <div class="tc-lbl">Total pago</div>
+      <div class="tc-amount">R$ 8,90</div>
+      <div class="tc-details-btn"><button onclick="showToast('Detalhes da corrida')">Detalhes da corrida</button></div>
+    </div>
+    <div class="dark-card">
+      <div class="tc-rate-t">Como foi sua viagem?</div>
+      <div class="stars" id="stars">
+        <span class="star on" onclick="rate(1)">★</span>
+        <span class="star on" onclick="rate(2)">★</span>
+        <span class="star on" onclick="rate(3)">★</span>
+        <span class="star on" onclick="rate(4)">★</span>
+        <span class="star on" onclick="rate(5)">★</span>
+      </div>
+      <textarea class="tc-comment" placeholder="Adicionar um comentário (opcional)"></textarea>
+    </div>
+    <div style="margin-bottom:4px">
+      <div style="font-size:10px;color:rgba(255,255,255,.35);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding-left:2px">Pagamento</div>
+      <div class="dark-card" style="padding:16px">
+        <div class="tc-pay-row">
+          <div style="display:flex;align-items:center">
+            <span class="visa-badge">VISA</span>
+            <span class="tc-pay-lbl">•••• 1234</span>
+          </div>
+          <span class="tc-pay-val">R$ 8,90</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="padding:14px 18px 44px;flex-shrink:0">
+    <button class="btn btn-p" onclick="go('home')" style="box-shadow:0 6px 24px rgba(53,53,240,.4)">Concluir</button>
+  </div>
+</div>
+
+<!-- ══════════ HISTORY ══════════ -->
+<div class="sc inn" id="history">
+  <div class="sb"><span class="t">9:41</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M1 6s4-4 11-4 11 4 11 4"/><path d="M5 10s3-3 7-3 7 3 7 3"/><path d="M9 14s1-1 3-1 3 1 3 1"/><line x1="12" y1="18" x2="12" y2="18"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div></div>
+  <div class="nb"><button class="ibtn" onclick="go('home');setTimeout(openDrawer,120)">←</button><span class="nb-title">Suas viagens</span><div class="ibtn inv"></div></div>
+  <div class="tab-bar"><div class="tab on">Histórico</div><div class="tab" onclick="showToast('Em breve! 📅')">Agendadas</div></div>
+  <div class="ic">
+    <div class="hist-date">Hoje</div>
+    <div class="hist-item"><div class="hist-ico">🛵</div><div style="flex:1"><div class="hist-dest">Av. Paulista, 1000</div><div class="hist-meta">09:41</div></div><div><div class="hist-price">R$ 8,90</div><div class="hist-type">Garupa</div></div></div>
+    <div class="hist-date">Ontem</div>
+    <div class="hist-item"><div class="hist-ico">🚗</div><div style="flex:1"><div class="hist-dest">Rua das Flores, 123</div><div class="hist-meta">18:23</div></div><div><div class="hist-price">R$ 15,90</div><div class="hist-type">Carro</div></div></div>
+    <div class="hist-item"><div class="hist-ico">🚙</div><div style="flex:1"><div class="hist-dest">Shopping Eldorado</div><div class="hist-meta">14:05</div></div><div><div class="hist-price">R$ 21,90</div><div class="hist-type">Comfort</div></div></div>
+    <div class="hist-date">22 de mai.</div>
+    <div class="hist-item"><div class="hist-ico">✈️</div><div style="flex:1"><div class="hist-dest">Aeroporto de Congonhas</div><div class="hist-meta">07:50</div></div><div><div class="hist-price">R$ 35,40</div><div class="hist-type">Black</div></div></div>
+    <div class="hist-item"><div class="hist-ico">🏍️</div><div style="flex:1"><div class="hist-dest">Clínica São Luiz</div><div class="hist-meta">10:22</div></div><div><div class="hist-price">R$ 9,90</div><div class="hist-type">Moto</div></div></div>
+    <div style="text-align:center;padding:14px;font-size:13px;color:var(--blue);font-weight:700;cursor:pointer" onclick="showToast('Carregando mais viagens...')">Ver mais ▾</div>
+  </div>
+</div>
+
+<!-- ══════════ PAYMENT ══════════ -->
+<div class="sc inn" id="payment">
+  <div class="sb"><span class="t">9:41</span><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M1 6s4-4 11-4 11 4 11 4"/><path d="M5 10s3-3 7-3 7 3 7 3"/><path d="M9 14s1-1 3-1 3 1 3 1"/><line x1="12" y1="18" x2="12" y2="18"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div></div>
+  <div class="nb"><button class="ibtn" onclick="go('home');setTimeout(openDrawer,120)">←</button><span class="nb-title">Pagamento</span><div class="ibtn inv"></div></div>
+  <div class="ic">
+    <div class="pay-stitle">Formas de pagamento</div>
+    <div class="pay-item">
+      <div class="pay-ico">💳</div>
+      <div style="flex:1"><div class="pay-name">Visa •••• 1234</div></div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="def-badge">Padrão</span><div class="chk on">✓</div></div>
+    </div>
+    <div class="pay-item" onclick="showToast('Mastercard selecionado')">
+      <div class="pay-ico">🟠</div>
+      <div style="flex:1"><div class="pay-name">Mastercard •••• 5678</div></div>
+      <div class="chk" id="mc-chk"></div>
+    </div>
+    <div class="pay-stitle">Adicionar forma de pagamento</div>
+    <div class="add-pay" onclick="showToast('Adicionar cartão de crédito 💳')"><div class="add-pay-ico">💳</div><div class="add-pay-lbl">Cartão de crédito</div><span class="arr">›</span></div>
+    <div class="add-pay" onclick="showToast('Adicionar cartão de débito')"><div class="add-pay-ico">💳</div><div class="add-pay-lbl">Cartão de débito</div><span class="arr">›</span></div>
+    <div class="add-pay"
